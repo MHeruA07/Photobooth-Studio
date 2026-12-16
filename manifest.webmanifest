@@ -1,0 +1,14 @@
+{
+  "name": "Photobooth Studio",
+  "short_name": "Photobooth",
+  "description": "Sistem photobooth offline/online dengan cetak 4x6 & strip 2x6.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0f0e0d",
+  "theme_color": "#0f0e0d",
+  "icons": [
+    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

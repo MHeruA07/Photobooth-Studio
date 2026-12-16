@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0e0d">
+  <title>Panel Admin — Photobooth Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin">
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="assets/icons/icon.svg" alt="" width="32" height="32">
+        <div><strong>Photobooth</strong><small>Panel Admin</small></div>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="nav__item is-active" data-tab="dashboard">Ringkasan</button>
+        <button class="nav__item" data-tab="camera">Kamera</button>
+        <button class="nav__item" data-tab="branding">Logo &amp; Branding</button>
+        <button class="nav__item" data-tab="templates">Template Frame</button>
+        <button class="nav__item" data-tab="session">Sesi Foto</button>
+        <button class="nav__item" data-tab="print">Cetak</button>
+        <button class="nav__item" data-tab="gallery">Galeri</button>
+        <button class="nav__item" data-tab="system">Sistem</button>
+      </nav>
+      <a class="btn btn--accent btn--block" href="index.html">▶ Buka Mode Booth</a>
+      <p class="sidebar__status" id="net-status"></p>
+    </aside>
+
+    <main class="content">
+      <!-- RINGKASAN -->
+      <section class="tab is-active" id="tab-dashboard">
+        <header class="tab__head"><h1>Ringkasan</h1><p>Status perangkat dan aktivitas booth.</p></header>
+        <div class="stats" id="stats"></div>
+        <div class="card">
+          <h2>Checklist sebelum acara</h2>
+          <ol class="checklist" id="checklist"></ol>
+        </div>
+      </section>
+
+      <!-- KAMERA -->
+      <section class="tab" id="tab-camera">
+        <header class="tab__head"><h1>Kamera</h1><p>Perangkat terdeteksi otomatis. Colok/cabut kamera akan langsung diperbarui.</p></header>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card__row">
+              <h2>Perangkat terhubung</h2>
+              <button class="btn btn--sm btn--ghost" id="cam-refresh">↻ Pindai ulang</button>
+            </div>
+            <ul class="device-list" id="device-list"></ul>
+            <label class="field"><span class="label">Resolusi diminta</span>
+              <select class="select" id="cam-resolution">
+                <option value="1280x720">1280 × 720 (HD)</option>
+                <option value="1920x1080">1920 × 1080 (Full HD)</option>
+                <option value="2560x1440">2560 × 1440 (2K)</option>
+                <option value="3840x2160">3840 × 2160 (4K)</option>
+              </select>
+            </label>
+            <label class="switch"><input type="checkbox" id="cam-mirror-preview"><span>Cermin pratinjau (seperti kaca)</span></label>
+            <label class="switch"><input type="checkbox" id="cam-mirror-capture"><span>Cermin hasil foto</span></label>
+            <button class="btn btn--primary" id="cam-save">Simpan pengaturan kamera</button>
+          </div>
+          <div class="card">
+            <h2>Pratinjau langsung</h2>
+            <div class="cam-preview"><video id="admin-video" autoplay muted playsinline></video></div>
+            <p class="hint" id="cam-info">—</p>
+            <button class="btn btn--ghost btn--sm" id="cam-test-shot">📸 Uji jepret</button>
+            <img class="cam-test" id="cam-test-img" alt="" hidden>
+          </div>
+        </div>
+      </section>
+
+      <!-- BRANDING -->
+      <section class="tab" id="tab-branding">
+        <header class="tab__head"><h1>Logo &amp; Branding</h1><p>Logo usaha / photobooth Anda tampil di halaman utama booth, pojok layar sesi, template bawaan, dan video.</p></header>
+        <div class="grid-2">
+          <div class="card form-card">
+            <h2>Logo usaha</h2>
+            <label class="dropzone dropzone--logo" id="logo-drop">
+              <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <img id="logo-current" alt="Logo saat ini" hidden>
+              <strong id="logo-drop-text">Pilih / seret file logo</strong>
+              <span>PNG transparan disarankan (juga JPG, WEBP, SVG). Maks 10 MB.</span>
+            </label>
+            <div class="btn-row">
+              <button class="btn btn--ghost btn--sm" id="logo-remove" hidden>Hapus logo</button>
+            </div>
+            <label class="field"><span class="label">Ukuran logo di halaman utama</span>
+              <select class="select" id="set-logo-size">
+                <option value="sm">Kecil</option>
+                <option value="md">Sedang</option>
+                <option value="lg">Besar</option>
+              </select>
+            </label>
+            <label class="switch"><input type="checkbox" id="set-show-event"><span>Tetap tampilkan nama acara di bawah logo</span></label>
+            <label class="switch"><input type="checkbox" id="set-logo-screens"><span>Logo kecil di pojok layar sesi &amp; hasil</span></label>
+            <label class="switch"><input type="checkbox" id="set-logo-templates"><span>Cetak logo pada template bawaan</span></label>
+            <button class="btn btn--primary" id="branding-save">Simpan</button>
+          </div>
+          <div class="card">
+            <h2>Pratinjau halaman utama</h2>
+            <div class="brand-preview" id="brand-preview">
+              <img class="brand-preview__logo" id="bp-logo" alt="" hidden>
+              <small class="brand-preview__date" id="bp-date"></small>
+              <strong class="brand-preview__title" id="bp-title"></strong>
+              <span class="brand-preview__sub" id="bp-sub"></span>
+              <span class="brand-preview__btn">Mulai Foto</span>
+            </div>
+            <p class="hint">Nama acara & teks sambutan diubah di tab Sistem.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMPLATE -->
+      <section class="tab" id="tab-templates">
+        <header class="tab__head"><h1>Template Frame</h1><p>Unggah frame PNG transparan. Area transparan otomatis jadi slot foto.</p></header>
+        <div class="card upload-card">
+          <h2>Unggah template baru</h2>
+          <div class="upload-grid">
+            <label class="field"><span class="label">Nama template</span><input class="input" id="tpl-name" placeholder="cth. Wisuda 2026 — 3 Foto"></label>
+            <label class="field"><span class="label">Jenis layout</span>
+              <select class="select" id="tpl-layout">
+                <option value="strip">Strip 2×6 — 600×1800 px (dicetak 2 strip, 4x6-2 split)</option>
+                <option value="single-portrait">4×6 Tegak — 1200×1800 px</option>
+                <option value="single-landscape">6×4 Mendatar — 1800×1200 px</option>
+              </select>
+            </label>
+            <label class="dropzone" id="tpl-drop">
+              <input type="file" id="tpl-file" accept="image/png" hidden>
+              <strong>Pilih / seret file PNG</strong>
+              <span>Ukuran ideal mengikuti layout (300 DPI). Bagian foto harus transparan.</span>
+            </label>
+          </div>
+          <div class="spec-note" id="tpl-spec"></div>
+        </div>
+        <div class="tpl-list" id="tpl-list"></div>
+      </section>
+
+      <!-- SESI -->
+      <section class="tab" id="tab-session">
+        <header class="tab__head"><h1>Sesi Foto</h1><p>Opsi yang ditampilkan ke pengunjung saat memulai sesi.</p></header>
+        <div class="card form-card">
+          <label class="field"><span class="label">Opsi jumlah pengambilan foto (pisahkan koma)</span>
+            <input class="input" id="set-shots" placeholder="1,2,3,4,6,8"></label>
+          <label class="field"><span class="label">Opsi durasi hitung mundur, detik (pisahkan koma)</span>
+            <input class="input" id="set-countdowns" placeholder="3,5,10"></label>
+          <label class="field"><span class="label">Hitung mundur bawaan (detik)</span>
+            <input class="input" type="number" min="1" max="30" id="set-default-countdown"></label>
+          <label class="field"><span class="label">Jeda antar jepretan (milidetik)</span>
+            <input class="input" type="number" min="0" step="100" id="set-delay"></label>
+          <label class="switch"><input type="checkbox" id="set-retake"><span>Izinkan ambil ulang per foto</span></label>
+          <label class="switch"><input type="checkbox" id="set-flash"><span>Efek flash layar</span></label>
+          <label class="switch"><input type="checkbox" id="set-sound"><span>Suara hitung mundur & shutter</span></label>
+          <button class="btn btn--primary" id="session-save">Simpan</button>
+        </div>
+        <div class="card form-card">
+          <h2>Foto &amp; warna</h2>
+          <label class="field"><span class="label">Panduan bingkai saat hitung mundur</span>
+            <select class="select" id="set-guide">
+              <option value="crop">Pratinjau pas slot (yang terlihat = yang tercetak) — disarankan</option>
+              <option value="soft">Kamera penuh (landscape) + garis putus-putus area slot</option>
+              <option value="slot">Gelapkan di luar area slot</option>
+              <option value="off">Tanpa panduan</option>
+            </select></label>
+          <label class="switch"><input type="checkbox" id="set-adjust"><span>Tombol "Atur Foto" (geser &amp; zoom tiap foto) di layar hasil</span></label>
+          <hr>
+          <label class="switch"><input type="checkbox" id="set-grade"><span>Auto color grading per foto</span></label>
+          <label class="field"><span class="label">Kekuatan: <b id="grade-strength-val">70</b>% (0 = tanpa efek, 100 = penuh)</span>
+            <input type="range" min="0" max="100" step="5" id="set-grade-strength" class="adj__range"></label>
+          <label class="switch"><input type="checkbox" id="set-grade-wb"><span>Ikut menyeimbangkan warna putih (mengurangi warna kekuningan/kebiruan)</span></label>
+          <label class="switch"><input type="checkbox" id="set-grade-toggle"><span>Tampilkan tombol "Auto Warna" di layar hasil (bisa dimatikan pengunjung/operator)</span></label>
+          <div class="grade-test">
+            <label class="btn btn--ghost btn--sm">Uji dengan foto…<input type="file" id="grade-test-file" accept="image/*" hidden></label>
+            <div class="grade-test__pair" id="grade-test-pair" hidden>
+              <figure><img id="grade-before" alt="Sebelum"><figcaption>Asli</figcaption></figure>
+              <figure><img id="grade-after" alt="Sesudah"><figcaption>Auto warna</figcaption></figure>
+            </div>
+          </div>
+          <button class="btn btn--primary" id="photo-save">Simpan</button>
+        </div>
+        <div class="card form-card">
+          <h2>Live Photo &amp; fitur interaktif</h2>
+          <label class="switch"><input type="checkbox" id="set-live"><span>Rekam gerak Live Photo di setiap jepretan (gaya "Live Photo" &amp; "Frame Hidup")</span></label>
+          <label class="field"><span class="label">Rekaman sebelum jepret (detik)</span><input class="input" type="number" min="0.4" max="3" step="0.1" id="set-live-before"></label>
+          <label class="field"><span class="label">Rekaman sesudah jepret (detik)</span><input class="input" type="number" min="0.2" max="2" step="0.1" id="set-live-after"></label>
+          <label class="switch"><input type="checkbox" id="set-filters"><span>Pilihan filter foto di layar hasil</span></label>
+          <label class="switch"><input type="checkbox" id="set-pose"><span>Saran pose saat hitung mundur</span></label>
+          <label class="field"><span class="label">Daftar saran pose (satu per baris)</span><textarea class="input" rows="5" id="set-pose-list"></textarea></label>
+          <label class="switch"><input type="checkbox" id="set-thanks"><span>Layar "Terima kasih" setelah selesai</span></label>
+          <p class="hint" style="margin:0">Pintasan: Spasi / Enter / PageDown (juga clicker presentasi) untuk memulai &amp; melanjutkan sesi.</p>
+          <button class="btn btn--primary" id="live-save">Simpan</button>
+        </div>
+        <div class="card form-card">
+          <h2>Animasi GIF &amp; Video</h2>
+          <p class="hint" style="margin:0">Pengunjung dapat menyimpan foto sesinya sebagai GIF atau video (MP4/WebM) dari layar hasil. Memerlukan "Tampilkan tombol unduh" (tab Cetak) aktif.</p>
+          <label class="switch"><input type="checkbox" id="set-anim-enabled"><span>Aktifkan tombol GIF &amp; Video</span></label>
+          <label class="field"><span class="label">Gaya bawaan</span>
+            <select class="select" id="set-anim-style"></select></label>
+          <label class="field"><span class="label">Ukuran bawaan</span>
+            <select class="select" id="set-anim-aspect"></select></label>
+          <label class="field"><span class="label">Durasi per foto (detik)</span>
+            <input class="input" type="number" min="0.3" max="5" step="0.1" id="set-anim-duration"></label>
+          <label class="field"><span class="label">Lebar GIF (px) — makin besar makin tajam, file makin berat</span>
+            <select class="select" id="set-gif-width">
+              <option value="360">360 px (ringan, untuk WhatsApp)</option>
+              <option value="480">480 px (seimbang)</option>
+              <option value="640">640 px (tajam)</option>
+            </select></label>
+          <p class="hint" id="anim-support"></p>
+          <button class="btn btn--primary" id="anim-save">Simpan</button>
+        </div>
+      </section>
+
+      <!-- CETAK -->
+      <section class="tab" id="tab-print">
+        <header class="tab__head"><h1>Cetak — HiTi P525L</h1><p>Semua hasil dikirim sebagai halaman 4×6 inci tegak, 300 DPI, tanpa margin.</p></header>
+        <div class="grid-2">
+          <div class="card form-card">
+            <label class="field"><span class="label">Jumlah cetak bawaan</span><input class="input" type="number" min="1" max="10" id="set-copies"></label>
+            <label class="field"><span class="label">Maksimal cetak per sesi</span><input class="input" type="number" min="1" max="10" id="set-max-copies"></label>
+            <label class="switch"><input type="checkbox" id="set-autoprint"><span>Cetak otomatis setelah foto jadi</span></label>
+            <label class="switch"><input type="checkbox" id="set-download"><span>Tampilkan tombol unduh</span></label>
+            <label class="switch"><input type="checkbox" id="set-gallery"><span>Simpan hasil ke galeri</span></label>
+            <button class="btn btn--primary" id="print-save">Simpan</button>
+            <hr>
+            <h2>Uji cetak</h2>
+            <div class="btn-row">
+              <button class="btn btn--ghost" data-testprint="single-portrait">Uji 4×6</button>
+              <button class="btn btn--ghost" data-testprint="strip">Uji 2 strip (2×6)</button>
+            </div>
+          </div>
+          <div class="card guide">
+            <h2>Pengaturan driver HiTi P525L</h2>
+            <ol>
+              <li>Instal driver HiTi P525L terbaru, lalu jadikan <b>printer default</b> di Windows.</li>
+              <li>Buka <i>Printing Preferences</i> → <b>Paper Size</b>:
+                <ul>
+                  <li>Template 4×6 / 6×4 → <code>4x6</code> (102×152 mm)</li>
+                  <li>Template strip → <code>4x6-2split</code> (dua strip 2×6, dipotong)</li>
+                </ul></li>
+              <li>Orientasi <b>Portrait</b>. Template mendatar diputar otomatis oleh sistem.</li>
+              <li>Aktifkan <b>borderless</b> bila tersedia.</li>
+              <li>Pada dialog cetak Chrome: Margin <b>None</b>, Skala <b>100%</b> / Default, centang <i>Background graphics</i>.</li>
+              <li>Agar tanpa dialog (kiosk), jalankan <code>start-kiosk.bat</code> — Chrome memakai <code>--kiosk-printing</code> dan langsung mencetak ke printer default.</li>
+            </ol>
+            <p class="hint">Tip: jika acara memakai strip & 4×6 bergantian, buat 2 printer di Windows (Add printer → driver yang sama) dengan default kertas berbeda.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- GALERI -->
+      <section class="tab" id="tab-gallery">
+        <header class="tab__head tab__head--row">
+          <div><h1>Galeri</h1><p>Hasil sesi tersimpan di perangkat ini.</p></div>
+          <button class="btn btn--ghost btn--sm" id="gallery-clear">Hapus semua</button>
+        </header>
+        <div class="gallery" id="gallery"></div>
+      </section>
+
+      <!-- SISTEM -->
+      <section class="tab" id="tab-system">
+        <header class="tab__head"><h1>Sistem</h1><p>Identitas acara, keamanan, cadangan pengaturan.</p></header>
+        <div class="grid-2">
+          <div class="card form-card">
+            <label class="field"><span class="label">Nama acara</span><input class="input" id="set-event"></label>
+            <label class="field"><span class="label">Teks sambutan</span><input class="input" id="set-welcome"></label>
+            <label class="field"><span class="label">PIN admin</span><input class="input" id="set-pin" inputmode="numeric" maxlength="8"></label>
+            <label class="field"><span class="label">Kembali ke layar awal jika diam (detik, 0 = mati)</span><input class="input" type="number" min="0" id="set-idle"></label>
+            <label class="switch"><input type="checkbox" id="set-builtin"><span>Tampilkan template bawaan</span></label>
+            <button class="btn btn--primary" id="system-save">Simpan</button>
+          </div>
+          <div class="card form-card">
+            <h2>Cadangan & pemulihan</h2>
+            <div class="btn-row">
+              <button class="btn btn--ghost" id="settings-export">⬇ Ekspor pengaturan</button>
+              <label class="btn btn--ghost">⬆ Impor pengaturan<input type="file" id="settings-import" accept="application/json" hidden></label>
+            </div>
+            <button class="btn btn--danger" id="settings-reset">Reset ke bawaan</button>
+            <hr>
+            <h2>Mode offline</h2>
+            <p class="hint" id="sw-status">Memeriksa…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/ui/admin/admin.app.js"></script>
+  <script src="src/pwa/register-sw.js" defer></script>
+</body>
+</html>

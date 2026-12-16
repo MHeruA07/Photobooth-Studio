@@ -1,0 +1,14 @@
+{
+  "name": "photobooth-studio",
+  "version": "1.4.0",
+  "description": "Sistem photobooth berbasis web (offline/online) dengan deteksi kamera dan cetak HiTi P525L 4x6 / strip 2x6.",
+  "private": true,
+  "scripts": {
+    "start": "node server.js --port 8080 --open",
+    "serve": "node server.js --port 8080 --host 0.0.0.0"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "UNLICENSED"
+}

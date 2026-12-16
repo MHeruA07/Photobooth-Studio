@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0f0e0d">
+  <meta name="description" content="Sistem photobooth offline/online dengan cetak HiTi P525L 4x6 & strip 2x6.">
+  <title>Photobooth Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/booth.css">
+</head>
+<body class="booth">
+  <noscript>Aplikasi ini membutuhkan JavaScript.</noscript>
+
+  <!-- Video kamera dipakai bersama oleh semua layar -->
+  <video id="camera" class="camera-feed" autoplay muted playsinline></video>
+
+  <!-- Logo kecil di pojok layar sesi (diatur di Admin → Branding) -->
+  <img class="brand-badge" id="brand-badge" alt="" hidden>
+
+  <!-- 1. Layar awal -->
+  <section class="screen screen--idle is-active" id="screen-idle" aria-label="Layar awal">
+    <button class="corner-admin" id="btn-admin" aria-label="Panel admin" title="Panel admin">⚙</button>
+    <div class="idle__inner">
+      <img class="idle__logo" id="idle-logo" alt="Logo" hidden>
+      <p class="eyebrow" id="idle-date"></p>
+      <h1 class="idle__title" id="idle-event">Photobooth Studio</h1>
+      <p class="idle__sub" id="idle-welcome">Sentuh layar untuk mulai berfoto</p>
+      <button class="btn btn--primary btn--xl" id="btn-start">Mulai Foto</button>
+      <p class="idle__alert" id="idle-alert" hidden></p>
+    </div>
+  </section>
+
+  <!-- 2. Pilih template & opsi sesi -->
+  <section class="screen screen--setup" id="screen-setup" aria-label="Pengaturan sesi">
+    <header class="topbar">
+      <button class="btn btn--ghost" data-action="home">← Kembali</button>
+      <h2 class="topbar__title">Atur Sesi Foto</h2>
+      <span></span>
+    </header>
+    <div class="setup">
+      <div class="setup__col setup__col--templates">
+        <h3 class="label">1. Pilih Frame</h3>
+        <div class="template-grid" id="template-grid"></div>
+      </div>
+      <aside class="setup__col setup__col--options">
+        <div class="option-group">
+          <h3 class="label">2. Jumlah Pengambilan Foto</h3>
+          <div class="chips" id="shot-options"></div>
+          <p class="hint" id="shot-hint"></p>
+        </div>
+        <div class="option-group">
+          <h3 class="label">3. Hitung Mundur Tiap Foto</h3>
+          <div class="chips" id="countdown-options"></div>
+        </div>
+        <div class="option-summary" id="setup-summary"></div>
+        <button class="btn btn--primary btn--xl btn--block" id="btn-begin">Mulai Ambil Foto</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. Pengambilan foto -->
+  <section class="screen screen--capture" id="screen-capture" aria-label="Pengambilan foto">
+    <div class="capture__hud">
+      <div class="capture__prog">
+        <span class="pill" id="capture-progress">Foto 1 / 4</span>
+        <div class="dots" id="capture-dots" aria-hidden="true"></div>
+      </div>
+      <button class="btn btn--ghost btn--sm" id="btn-cancel-capture">Batal</button>
+    </div>
+    <div class="capture__stage" id="capture-stage">
+      <div class="vf" id="vf">
+        <video id="viewfinder" class="vf__video" autoplay muted playsinline></video>
+        <img class="vf__freeze" id="vf-freeze" alt="" hidden>
+        <div class="vf__guide" id="capture-ghost" aria-hidden="true"></div>
+        <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i><i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+        <div class="live-dot" id="live-dot" hidden><i></i>LIVE</div>
+        <div class="pose-prompt" id="pose-prompt" aria-live="polite"></div>
+        <div class="countdown" id="countdown" aria-live="assertive">
+          <svg class="countdown__ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring__bg" cx="50" cy="50" r="46"/><circle class="ring__fg" id="countdown-ring" cx="50" cy="50" r="46" pathLength="1"/></svg>
+          <b id="countdown-num"></b>
+        </div>
+        <div class="flash" id="flash"></div>
+      </div>
+    </div>
+    <div class="capture__thumbs" id="capture-thumbs"></div>
+  </section>
+
+  <!-- 4. Tinjau & pilih foto -->
+  <section class="screen screen--review" id="screen-review" aria-label="Tinjau foto">
+    <header class="topbar">
+      <button class="btn btn--ghost" id="btn-restart">↺ Ulangi Semua</button>
+      <h2 class="topbar__title" id="review-title">Tinjau Foto</h2>
+      <button class="btn btn--primary" id="btn-compose">Lanjut →</button>
+    </header>
+    <p class="review__hint" id="review-hint"></p>
+    <div class="review-grid" id="review-grid"></div>
+  </section>
+
+  <!-- 5. Hasil & cetak -->
+  <section class="screen screen--result" id="screen-result" aria-label="Hasil foto">
+    <div class="result">
+      <div class="result__preview">
+        <img id="result-img" alt="Hasil foto">
+        <div class="result__loading" id="result-loading">Menyusun foto…</div>
+      </div>
+      <aside class="result__panel">
+        <h2 class="result__title">Fotomu sudah jadi!</h2>
+        <p class="result__meta" id="result-meta"></p>
+        <div class="option-group" id="grade-group">
+          <h3 class="label">Warna</h3>
+          <button class="chip chip--toggle" id="btn-grade" aria-pressed="true">✨ Auto Warna: Aktif</button>
+        </div>
+        <div class="option-group" id="filter-group">
+          <h3 class="label">Filter Foto</h3>
+          <div class="chips chips--sm" id="filter-options"></div>
+        </div>
+        <div class="option-group">
+          <h3 class="label">Jumlah Cetak</h3>
+          <div class="stepper">
+            <button class="stepper__btn" id="copies-minus" aria-label="Kurangi">−</button>
+            <output class="stepper__value" id="copies-value">1</output>
+            <button class="stepper__btn" id="copies-plus" aria-label="Tambah">+</button>
+          </div>
+        </div>
+        <button class="btn btn--primary btn--xl btn--block" id="btn-print">🖨 Cetak</button>
+        <button class="btn btn--ghost btn--block" id="btn-download">⬇ Unduh Foto</button>
+        <div class="anim-actions" id="anim-actions">
+          <button class="btn btn--ghost" id="btn-gif">🎞 Animasi GIF</button>
+          <button class="btn btn--ghost" id="btn-video">🎬 Video</button>
+        </div>
+        <button class="btn btn--ghost btn--block" id="btn-adjust">✥ Atur Foto (geser &amp; zoom)</button>
+        <button class="btn btn--ghost btn--block" id="btn-back-review">← Ganti Foto</button>
+        <button class="btn btn--accent btn--block" id="btn-finish">Selesai</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 6. Terima kasih -->
+  <section class="screen screen--thanks" id="screen-thanks" aria-label="Terima kasih">
+    <div class="thanks__inner">
+      <div class="thanks__heart">♥</div>
+      <h2 class="thanks__title">Terima kasih!</h2>
+      <p class="thanks__sub" id="thanks-sub">Ambil hasil cetakmu di printer. Sampai jumpa!</p>
+    </div>
+  </section>
+
+  <script type="module" src="src/ui/booth/booth.app.js"></script>
+  <script src="src/pwa/register-sw.js" defer></script>
+</body>
+</html>
